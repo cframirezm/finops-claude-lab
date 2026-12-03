@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "aws-api": {
+      "command": "uvx",
+      "args": ["--from", "awslabs.aws-api-mcp-server@latest", "awslabs.aws-api-mcp-server.exe"],
+      "env": {
+        "AWS_API_MCP_PROFILE_NAME": "claude-finops",
+        "AWS_REGION": "us-east-1",
+        "READ_OPERATIONS_ONLY": "true"
+      }
+    },
+    "aws-billing": {
+      "command": "uvx",
+      "args": ["--from", "awslabs.billing-cost-management-mcp-server@latest", "awslabs.billing-cost-management-mcp-server.exe"],
+      "env": {
+        "AWS_PROFILE": "claude-finops",
+        "AWS_REGION": "us-east-1"
+      }
+    }
+  }
+}

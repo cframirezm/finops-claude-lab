@@ -33,7 +33,9 @@ terraform apply -var alert_email=tu@correo.com      # confirma la suscripción S
 ../scripts/seed-s3.sh                               # siembra las cargas multiparte incompletas
 ```
 
-Detección manual con Claude:
+Detección con Claude conectado por MCP (solo lectura): sigue [docs/configuracion-claude-desktop.md](docs/configuracion-claude-desktop.md).
+
+Plan B sin MCP:
 ```bash
 ../scripts/find-waste.sh     # solo lectura; pega la salida en tu proyecto de Claude
 ```
@@ -48,11 +50,26 @@ terraform destroy -var alert_email=tu@correo.com
 ## El proyecto de Claude
 
 En `claude-project/` está todo para armar tu propio "FinOps Copilot":
-- `instrucciones.md`: pégalo en las instrucciones de un proyecto.
+- `instrucciones.md`: reglas y políticas; pégalo en Project instructions.
+- `desktop/mcpServers.json`: los dos servidores MCP de AWS apuntando al perfil de solo lectura.
 - `conocimiento/`: súbelo como conocimiento del proyecto y adáptalo a tu empresa.
 - `skill/revision-finops/`: un skill para la revisión semanal.
 
-Activa también el conector **Cloud FinOps** (de OptimNow, no de AWS ni de Anthropic). Trae los playbooks y sus consultas de detección. El conector no tiene acceso a tu cuenta: tú corres los comandos.
+Activa también el conector **Cloud FinOps** (de OptimNow, no de AWS ni de Anthropic). Trae los playbooks. El conector no tiene acceso a tu cuenta.
+
+## Cuatro capas de control
+
+1. Instrucciones del proyecto: Claude no ejecuta cambios.
+2. MCP con `READ_OPERATIONS_ONLY=true`.
+3. IAM: ReadOnlyAccess + Deny con lista blanca por servicio + Deny de lectura de datos (`terraform/claude-access.tf`).
+4. CloudTrail: registro de todo lo consultado y lo negado.
+
+Si una capa falla, la siguiente frena.
+
+## Artículo y charla
+
+- Artículo en AWS Builder Center: "FinOps con IA: encontrar el desperdicio en tu cuenta AWS sin darle las llaves a la IA".
+- Charla: AWS Community Builders Trainers, 3 de diciembre de 2026.
 
 ## Principio
 
